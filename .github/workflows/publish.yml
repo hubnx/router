@@ -1,8 +1,7 @@
 # Publishes a version to npm when its tag (`v0.1.0`) is pushed: npm's trusted publishing, so GitHub proves to npm which
 # repository and workflow made it, no token is kept anywhere, and the package carries a provenance statement. npm's
-# side names this repository and this file (docs.npmjs.com/trusted-publishers). pnpm builds and packs (its
-# `publishConfig` points the entries at dist/); the npm CLI only uploads the packed file, since trusted publishing is
-# documented for it alone.
+# side names this repository and this file (docs.npmjs.com/trusted-publishers). pnpm builds and packs; the npm CLI only
+# uploads the packed file, since trusted publishing is documented for it alone.
 name: Publish
 
 on:
@@ -39,7 +38,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      - name: Pack (builds dist/ first)
-        run: pnpm pack --pack-destination packed
+      - name: Build and pack
+        run: pnpm build && pnpm pack --pack-destination packed
       - name: Publish
         run: npm publish packed/*.tgz --access public

@@ -1,6 +1,6 @@
 {
   "name": "@hubnx/router",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "hubnx Router: the model layer of hubnx Agent as a package. Providers, prices, cost, tiers and the local speed test, running inside your app with no server in between.",
   "license": "MIT",
   "repository": {
@@ -22,34 +22,28 @@
     }
   },
   "exports": {
-    ".": "./src/index.ts",
-    "./node": "./src/node.ts",
-    "./host": "./src/host.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./host": {
+      "types": "./dist/host.d.ts",
+      "default": "./dist/host.js"
+    }
   },
   "files": [
     "dist",
     "LICENSES"
   ],
   "publishConfig": {
-    "access": "public",
-    "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      },
-      "./node": {
-        "types": "./dist/node.d.ts",
-        "default": "./dist/node.js"
-      },
-      "./host": {
-        "types": "./dist/host.d.ts",
-        "default": "./dist/host.js"
-      }
-    }
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "prepack": "pnpm build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.browser.json"
   },

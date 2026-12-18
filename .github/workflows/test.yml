@@ -1,4 +1,6 @@
-# hubnx Router's typecheck, tests and build on every push to main and every pull request, on GitHub's free runner.
+# hubnx Router's typecheck, tests and build on every push to main and every pull request, on GitHub's free runner, and
+# the package as people get it: the packed file (npm's copy) and a git pin of this commit each install in an empty
+# project and import all three entries (12-18: v0.1.0's git pin pointed at files it doesn't carry).
 name: Test
 
 on:
@@ -25,4 +27,26 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
+      - name: dist/ is the build of this commit's source
+        run: |
+          pnpm build
+          git status --porcelain -- dist
+          test -z "$(git status --porcelain -- dist)"
+      - name: The packed file installs and imports
+        run: |
+          pnpm pack --pack-destination packed
+          mkdir "$RUNNER_TEMP/from-pack" && cd "$RUNNER_TEMP/from-pack"
+          echo '{ "name": "from-pack", "private": true, "type": "module" }' > package.json
+          pnpm add "$GITHUB_WORKSPACE"/packed/*.tgz
+          node --input-type=module -e "$IMPORTS"
+        env:
+          IMPORTS: for (const entry of ["@hubnx/router", "@hubnx/router/node", "@hubnx/router/host"]) console.log(entry, Object.keys(await import(entry)).length)
+      - name: A git pin of this commit installs and imports
+        if: github.event_name == 'push'
+        run: |
+          mkdir "$RUNNER_TEMP/from-git" && cd "$RUNNER_TEMP/from-git"
+          echo '{ "name": "from-git", "private": true, "type": "module" }' > package.json
+          pnpm add "github:${GITHUB_REPOSITORY}#${GITHUB_SHA}"
+          node --input-type=module -e "$IMPORTS"
+        env:
+          IMPORTS: for (const entry of ["@hubnx/router", "@hubnx/router/node", "@hubnx/router/host"]) console.log(entry, Object.keys(await import(entry)).length)

@@ -1,4 +1,4 @@
-# What `pnpm build` and `pnpm install` make, made again by every run (this repository and the package's own).
-/dist/
+# What `pnpm install` and a pack make. dist/ is kept in this package's own repository, so a git pin imports the
+# built files; in hubnx Agent's repository its root .gitignore leaves it out.
 node_modules/
 /packed/

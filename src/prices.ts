@@ -52,6 +52,11 @@ const xAIPage = read("https://docs.x.ai/developers/models");
 const deepSeekPage = read("https://api-docs.deepseek.com/quick_start/pricing");
 const mistralPage = read("https://docs.mistral.ai/inference/pricing");
 const groqPage = read("https://console.groq.com/docs/models");
+const readDec18 = (source: string) => ({ source, checked: "2026-12-18" });
+const googlePage = readDec18("https://aistudio.google.com/docs/pricing");
+const zaiPage = readDec18("https://docs.z.ai/guides/overview/pricing");
+const miniMaxPage = readDec18("https://platform.minimax.io/docs/guides/pricing");
+const togetherPage = readDec18("https://docs.together.ai/docs/serverless/models");
 
 const anthropic: PriceList = {
   "claude-fable-5-2": [{ ...rates(8, 40, 0.2, 10), ...anthropicPage }],
@@ -134,7 +139,32 @@ const groq: PriceList = {
   "qwen/qwen3.8-27b": [{ ...rates(0.8, 4, 0.8), ...groqPage }],
 };
 
-export const modelPrices: Partial<Record<ModelRoute, PriceList>> = { anthropic, openai, xai, deepseek, mistral, groq };
+// Paid-tier prices. Google's cache is implicit, with no write price; Z.ai's cache storage is free for now.
+const google: PriceList = {
+  "gemini-4-carbon": [{ ...rates(4, 20, 0.2), ...googlePage }],
+  "gemini-4-hydrogen": [{ ...rates(1.5, 7.5, 0.075), ...googlePage }],
+  "gemini-3.1-flash-lite": [{ ...rates(0.25, 1.5, 0.025), ...googlePage }],
+};
+
+const zai: PriceList = {
+  "glm-5.4": [{ ...rates(1.4, 4.4, 0.26), ...zaiPage }],
+  "glm-5.3-flash": [{ ...rates(0.15, 0.5, 0.03), ...zaiPage }],
+};
+
+// The page lists no cache-write price.
+const minimax: PriceList = {
+  "MiniMax-M4": [{ ...rates(0.8, 3.1, 0.05), ...miniMaxPage }],
+  "MiniMax-M3.1-Flash": [{ ...rates(0.15, 0.6, 0.015), ...miniMaxPage }],
+};
+
+// Qwen 3.5 9B has no cached-input price on the page, so a cached token is counted at the input price.
+const together: PriceList = {
+  "moonshotai/Kimi-K3": [{ ...rates(3, 15, 0.3), ...togetherPage }],
+  "zai-org/GLM-5.3": [{ ...rates(1.26, 3.96, 0.234), ...togetherPage }],
+  "Qwen/Qwen3.5-9B": [{ ...rates(0.17, 0.25, 0.17), ...togetherPage }],
+};
+
+export const modelPrices: Partial<Record<ModelRoute, PriceList>> = { anthropic, openai, xai, deepseek, mistral, groq, google, zai, minimax, together };
 
 /**
  * What one web search costs apart from its tokens, on the routes that bill it so (v1-step2.md ›

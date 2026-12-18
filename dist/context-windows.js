@@ -29,6 +29,11 @@ const windows = {
         "grok-4.20-0309-non-reasoning": 1_000_000,
     },
     deepseek: { "deepseek-v4-pro": 1_000_000, "deepseek-flash": 1_000_000 },
+    // Each company's own model pages, read 2026-12-18.
+    google: { "gemini-4-carbon": 1_048_576, "gemini-4-hydrogen": 1_048_576, "gemini-3.1-flash-lite": 1_048_576 },
+    zai: { "glm-5.4": 1_000_000, "glm-5.3-flash": 1_000_000 },
+    minimax: { "MiniMax-M4": 1_000_000, "MiniMax-M3.1-Flash": 1_000_000 },
+    together: { "moonshotai/Kimi-K3": 1_048_576, "zai-org/GLM-5.3": 1_048_575, "Qwen/Qwen3.5-9B": 262_144 },
 };
 export function contextWindowOf(route, model) {
     // Ollama and LM Studio run at the context hubnx Agent sets (ollama.ts, lm-studio.ts), not the model's own: compaction

@@ -32,6 +32,10 @@ const today: Record<string, { placement: KeyPlacement; url: string; header: stri
   deepseek: { placement: { origin: "https://api.deepseek.com", header: "authorization", format: "bearer" }, url: "https://api.deepseek.com/v1/chat/completions", header: "authorization", value: `Bearer ${secretKey}` },
   mistral: { placement: { origin: "https://api.mistral.ai", header: "authorization", format: "bearer" }, url: "https://api.mistral.ai/v1/chat/completions", header: "authorization", value: `Bearer ${secretKey}` },
   groq: { placement: { origin: "https://api.groq.com", header: "authorization", format: "bearer" }, url: "https://api.groq.com/openai/v1/chat/completions", header: "authorization", value: `Bearer ${secretKey}` },
+  google: { placement: { origin: "https://generativelanguage.googleapis.com", header: "authorization", format: "bearer" }, url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", header: "authorization", value: `Bearer ${secretKey}` },
+  zai: { placement: { origin: "https://api.z.ai", header: "authorization", format: "bearer" }, url: "https://api.z.ai/api/paas/v4/chat/completions", header: "authorization", value: `Bearer ${secretKey}` },
+  minimax: { placement: { origin: "https://api.minimax.io", header: "authorization", format: "bearer" }, url: "https://api.minimax.io/v1/chat/completions", header: "authorization", value: `Bearer ${secretKey}` },
+  together: { placement: { origin: "https://api.together.ai", header: "authorization", format: "bearer" }, url: "https://api.together.ai/v1/chat/completions", header: "authorization", value: `Bearer ${secretKey}` },
 };
 
 describe("keyPlacement", () => {

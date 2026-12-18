@@ -18,6 +18,13 @@ export const openAICompatiblePresets = {
     // minute, 100 a day and 8,000 tokens a minute for its tool models, so a reply with several steps may wait a minute; a
     // 429 over them, never a charge.
     groq: { displayName: "Groq", baseUrl: "https://api.groq.com/openai/v1", needsKey: true, runsOnThisComputer: false, checkedLive: null, freePlan: { limitsPage: "https://console.groq.com/settings/limits" } },
+    // Every form's paid presets (models-and-imports.md › Every form; each company's own pages, read 2026-12-18). Google's
+    // free tier is not marked free: its terms allow it for business use only, never to people in the EEA, Switzerland or
+    // the UK, and Google may read and train on its input (decided 2026-11-13).
+    google: { displayName: "Google (Gemini)", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", needsKey: true, runsOnThisComputer: false, checkedLive: null },
+    zai: { displayName: "Z.ai (GLM)", baseUrl: "https://api.z.ai/api/paas/v4", needsKey: true, runsOnThisComputer: false, checkedLive: null },
+    minimax: { displayName: "MiniMax", baseUrl: "https://api.minimax.io/v1", needsKey: true, runsOnThisComputer: false, checkedLive: null },
+    together: { displayName: "Together AI", baseUrl: "https://api.together.ai/v1", needsKey: true, runsOnThisComputer: false, checkedLive: null },
     ollama: { displayName: "Ollama", baseUrl: "http://127.0.0.1:11434/v1", needsKey: false, runsOnThisComputer: true, answerFromThinking: true, checkedLive: "2026-11-13" },
     lmstudio: { displayName: "LM Studio", baseUrl: "http://127.0.0.1:1234/v1", needsKey: false, runsOnThisComputer: true, answerFromThinking: true, checkedLive: null },
 };

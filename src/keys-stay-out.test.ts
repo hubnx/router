@@ -55,12 +55,16 @@ describe("no key enters the package's code", () => {
     for (const type of settingsTypes) expect(fieldNames(type.body).filter((name) => keyLike.test(name)), `${type.file}: ${type.name}`).toEqual([]);
   });
 
-  // Every file, in any case and spelling, not a fixed list (the key review, 2026-12-18). A word in quotes is a label
-  // ("api_key" as a kind of credential), not a value. Sign in with ChatGPT is OpenAI's token exchange: its file alone.
+  // Every file, in any case and spelling, not a fixed list (the key review, 2026-12-18). Text in quotes is a label or an
+  // address ("api_key" as a kind of credential, a key page's URL), not a name the code holds a value in. Sign in with
+  // ChatGPT is OpenAI's token exchange: its file alone.
   it("names no key, token, credential, secret or password in any file but Sign in with ChatGPT's", () => {
-    const named = /(?<!["'`])\b(?:api_?key|access_?token|refresh_?token|credentials?|secrets?|passwords?)\b(?!["'`])/gi;
+    const named = /\b(?:api_?key|access_?token|refresh_?token|credentials?|secrets?|passwords?)\b/gi;
+    // A template's own text goes too, but what it puts in with `${…}` is code and stays.
+    const outsideQuotes = (text: string) => text.replace(/(["'])(?:\\.|(?!\1)[^\\\n])*\1/g, '""').replace(/`(?:\\.|[^`\\])*`/g, (template) => (template.match(/\$\{[^}]*\}/g) ?? []).join(" "));
+    expect(outsideQuotes("const a = \"https://x.test/apikey\"; let apiKey; const b = `Bearer ${secret}`;").match(named)).toEqual(["apiKey", "secret"]);
     expect(code.length, "every file is read").toBeGreaterThan(30);
-    for (const [file, text] of code.filter(([name]) => name !== "chatgpt-sign-in.ts")) expect(text.match(named) ?? [], file).toEqual([]);
+    for (const [file, text] of code.filter(([name]) => name !== "chatgpt-sign-in.ts")) expect(outsideQuotes(text).match(named) ?? [], file).toEqual([]);
   });
 
   it("writes no key header anywhere but in keys.ts, as data, and host.ts, as the one that adds it", () => {

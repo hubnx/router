@@ -17,6 +17,10 @@ export const keyedChoices = [
     { route: "mistral", company: "Mistral", keyPage: "https://console.mistral.ai/api-keys", tiers: [tier("best", "mistral-large-4", "Mistral Large 4"), tier("balanced", "mistral-small-2603", "Mistral Small"), tier("lowest_cost", "ministral-8b-2512", "Ministral 8B")] },
     { route: "deepseek", company: "DeepSeek", keyPage: "https://platform.deepseek.com/api_keys", tiers: [tier("best", "deepseek-v4-pro", "DeepSeek V4 Pro"), tier("lowest_cost", "deepseek-flash", "DeepSeek Flash")] },
     { route: "groq", company: "Groq", keyPage: "https://console.groq.com/keys", tiers: [tier("best", "qwen/qwen3.8-27b", "Qwen 3.8 (27B)"), tier("lowest_cost", "openai/gpt-oss-120b", "gpt-oss (120B)")] },
+    { route: "google", company: "Google (Gemini)", keyPage: "https://aistudio.google.com/apikey", tiers: [tier("best", "gemini-4-carbon", "Gemini 4 Carbon"), tier("balanced", "gemini-4-hydrogen", "Gemini 4 Hydrogen"), tier("lowest_cost", "gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite")] },
+    { route: "zai", company: "Z.ai (GLM)", keyPage: "https://z.ai/manage-apikey/apikey-list", tiers: [tier("best", "glm-5.4", "GLM-5.4"), tier("lowest_cost", "glm-5.3-flash", "GLM-5.3 Flash")] },
+    { route: "minimax", company: "MiniMax", keyPage: "https://platform.minimax.io/user-center/basic-information/interface-key", tiers: [tier("best", "MiniMax-M4", "MiniMax M4"), tier("lowest_cost", "MiniMax-M3.1-Flash", "MiniMax M3.1 Flash")] },
+    { route: "together", company: "Together AI (open models)", keyPage: "https://api.together.ai/settings/projects/~current/api-keys", tiers: [tier("best", "moonshotai/Kimi-K3", "Kimi K3"), tier("balanced", "zai-org/GLM-5.3", "GLM-5.3"), tier("lowest_cost", "Qwen/Qwen3.5-9B", "Qwen 3.5 (9B)")] },
 ];
 /** A key starts on Balanced (the person's money, under the cap), or the cheaper one where a company sells two. */
 export function startingTier(choice) {

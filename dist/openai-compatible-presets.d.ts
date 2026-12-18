@@ -54,6 +54,34 @@ export declare const openAICompatiblePresets: {
             readonly limitsPage: "https://console.groq.com/settings/limits";
         };
     };
+    readonly google: {
+        readonly displayName: "Google (Gemini)";
+        readonly baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai";
+        readonly needsKey: true;
+        readonly runsOnThisComputer: false;
+        readonly checkedLive: null;
+    };
+    readonly zai: {
+        readonly displayName: "Z.ai (GLM)";
+        readonly baseUrl: "https://api.z.ai/api/paas/v4";
+        readonly needsKey: true;
+        readonly runsOnThisComputer: false;
+        readonly checkedLive: null;
+    };
+    readonly minimax: {
+        readonly displayName: "MiniMax";
+        readonly baseUrl: "https://api.minimax.io/v1";
+        readonly needsKey: true;
+        readonly runsOnThisComputer: false;
+        readonly checkedLive: null;
+    };
+    readonly together: {
+        readonly displayName: "Together AI";
+        readonly baseUrl: "https://api.together.ai/v1";
+        readonly needsKey: true;
+        readonly runsOnThisComputer: false;
+        readonly checkedLive: null;
+    };
     readonly ollama: {
         readonly displayName: "Ollama";
         readonly baseUrl: "http://127.0.0.1:11434/v1";

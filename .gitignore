@@ -1,0 +1,4 @@
+# What `pnpm build` and `pnpm install` make, made again by every run (this repository and the package's own).
+/dist/
+node_modules/
+/packed/

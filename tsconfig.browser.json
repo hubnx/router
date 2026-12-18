@@ -1,0 +1,7 @@
+{
+  // The main entry and the host entry (`./host`) as a browser sees them: the web's own types and none of Node's, so a
+  // `process`, a `Buffer` or any other Node global in them fails here (browser-entry.test.ts checks the imports, which this can't see through a global).
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["es2024", "dom"], "types": [] },
+  "include": ["src/index.ts", "src/host.ts"]
+}

@@ -1,0 +1,14 @@
+{
+  // What npm gets (`pnpm build`): JavaScript and type declarations in dist/, each `.ts` import written as `.js`, so
+  // the package runs in any bundler or Node without TypeScript. Inside this repository, Agent reads src/ directly.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/testing"]
+}

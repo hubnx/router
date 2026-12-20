@@ -7,5 +7,7 @@ export default defineConfig({
   test: {
     setupFiles: [path.resolve(import.meta.dirname, "test-support/orphan-watchdog.ts")],
     testTimeout: 20_000,
+    hookTimeout: 20_000, // a before or after step (a large fixture's removal) gets the same room
+    maxWorkers: 6, // one worker per core (31 here) starves at a load of 20 and more
   },
 });

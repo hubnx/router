@@ -6,22 +6,28 @@ import { describe, expect, it, vi } from "vitest";
 import { fetchAddingKey } from "./host.ts";
 import { bearerPlacement, keyPlacement, type KeyPlacement } from "./keys.ts";
 import { chatGPTPlanModels } from "./chatgpt-models.ts";
+import { huggingFaceCatalog } from "./hugging-face.ts";
 import { openAICompatibleProvider } from "./openai-compatible.ts";
 import { paidCompatiblePreset } from "./openai-compatible-presets.ts";
 import { credentialNeeded, modelRoutes, providerFor, type ModelRoute } from "./routes.ts";
-import type { ModelRequest } from "./types.ts";
+import type { ModelProvider, ModelRequest } from "./types.ts";
 
 const secretKey = crypto.randomUUID();
 
 const request: ModelRequest = { model: "test-model", system: "", messages: [{ role: "user", content: [{ type: "text", text: "Hi" }] }], tools: [], maxOutputTokens: 100 };
 
+async function eventsFrom(provider: ModelProvider) {
+  const events = [];
+  for await (const event of provider.stream(request)) events.push(event);
+  return events;
+}
+
 /** Every request that reaches the network, with the headers as the network would see them. */
 type Sent = { readonly url: string; readonly headers: Record<string, string>; readonly redirect: string | undefined };
-function recordingFetch(sent: Sent[], stream?: string): typeof fetch {
+function recordingFetch(sent: Sent[], response?: Response): typeof fetch {
   return (async (input: string | URL | Request, init?: RequestInit) => {
     sent.push({ url: String(input), headers: Object.fromEntries(new Headers(init?.headers)), redirect: init?.redirect });
-    if (stream !== undefined) return new Response(stream, { headers: { "content-type": "text/event-stream" } });
-    return new Response("{}", { status: 500 });
+    return response ?? new Response("{}", { status: 500 });
   }) as typeof fetch;
 }
 
@@ -67,7 +73,7 @@ describe("keyPlacement", () => {
 });
 
 describe("every provider's requests, through the host's fetch", () => {
-  it.each(["moonshot", "alibaba", "cerebras", "fireworks"] as const)("%s keeps its base path and gets a bearer only at its own origin", async (service) => {
+  it.each(["moonshot", "alibaba", "cerebras", "fireworks", "huggingface"] as const)("%s keeps its base path and gets a bearer only at its own origin", async (service) => {
     const origin = `https://${service}.test:8443` as const;
     const preset = paidCompatiblePreset(service, `${origin}/stand-in/v1`);
     const placement = bearerPlacement(preset.baseUrl);
@@ -77,15 +83,19 @@ describe("every provider's requests, through the host's fetch", () => {
     const getKey = vi.fn(async () => secretKey);
     const chunk = { choices: [{ delta: { content: "ok" }, finish_reason: "stop" }], usage: { prompt_tokens: 2, completion_tokens: 1 } };
     const stream = `data: ${JSON.stringify(chunk)}\n\ndata: [DONE]\n\n`;
-    const send = fetchAddingKey(placement, getKey, recordingFetch(sent, stream));
-    await expect(send("https://elsewhere.test/stand-in/v1/chat/completions")).rejects.toThrow("Refusing to send the key");
+    const response = new Response(stream, { headers: { "content-type": "text/event-stream" } });
+    const send = fetchAddingKey(placement, getKey, recordingFetch(sent, response));
+    const elsewhere = openAICompatibleProvider({ ...preset, baseUrl: "https://elsewhere.test/stand-in/v1", fetch: send });
+    const failure = eventsFrom(elsewhere);
+    await expect(failure).rejects.toMatchObject({ kind: "network", cause: { message: expect.stringContaining("Refusing to send the key") } });
+    await expect(failure).rejects.not.toThrow(secretKey);
     expect(getKey).not.toHaveBeenCalled();
     expect(sent).toEqual([]);
 
     const provider = openAICompatibleProvider({ ...preset, fetch: send });
-    const events = [];
-    for await (const event of provider.stream(request)) events.push(event);
+    const events = await eventsFrom(provider);
     expect(events).toMatchObject([{ type: "text", delta: "ok" }, { type: "done", stopReason: "finished" }]);
+    expect(JSON.stringify(events)).not.toContain(secretKey);
     expect(getKey).toHaveBeenCalledOnce();
     expect(sent).toEqual([{
       url: `${origin}/stand-in/v1/chat/completions`,
@@ -94,11 +104,44 @@ describe("every provider's requests, through the host's fetch", () => {
     }]);
   });
 
+  it("reads the Hugging Face catalog only at the preset origin and keeps the key out of the result", async () => {
+    const preset = paidCompatiblePreset("huggingface", "https://huggingface.test:8443/stand-in/v1");
+    const sent: Sent[] = [];
+    const getKey = vi.fn(async () => secretKey);
+    const send = fetchAddingKey(bearerPlacement(preset.baseUrl), getKey, recordingFetch(sent, Response.json([])));
+    const read = (baseUrl: string) => huggingFaceCatalog({ baseUrl, fetch: send, decode: (body) => Array.isArray(body) && !body.length ? [] : null });
+    expect(await read("https://huggingface.test/stand-in/v1")).toBeNull();
+    expect(getKey).not.toHaveBeenCalled();
+    expect(sent).toEqual([]);
+
+    expect(await read(preset.baseUrl)).toStrictEqual([]);
+    expect(getKey).toHaveBeenCalledOnce();
+    expect(sent).toEqual([{
+      url: `${preset.baseUrl}/models`,
+      headers: { authorization: `Bearer ${secretKey}` },
+      redirect: "error",
+    }]);
+  });
+
+  it("keeps a rejected key out of catalog and completion failures", async () => {
+    const preset = paidCompatiblePreset("huggingface", "https://huggingface.test/v1");
+    const sent: Sent[] = [];
+    const send = fetchAddingKey(bearerPlacement(preset.baseUrl), async () => `${secretKey}\ninvalid`, recordingFetch(sent));
+    expect(await huggingFaceCatalog({ ...preset, fetch: send, decode: () => [] })).toBeNull();
+    const failure = eventsFrom(openAICompatibleProvider({ ...preset, fetch: send }));
+    await expect(failure).rejects.toMatchObject({
+      kind: "network",
+      message: expect.not.stringContaining(secretKey),
+      cause: { message: expect.not.stringContaining(secretKey) },
+    });
+    expect(sent).toEqual([]);
+  });
+
   it.each(Object.keys(today))("%s sends today's request to today's address with today's header and value", async (route) => {
     const sent: Sent[] = [];
     const expected = today[route]!;
     const provider = providerFor(route as ModelRoute, fetchAddingKey(keyPlacement(route as ModelRoute)!, async () => secretKey, recordingFetch(sent)));
-    await expect((async () => { for await (const _ of provider.stream(request)) { /* drain */ } })()).rejects.toMatchObject({ kind: "overloaded" });
+    await expect(eventsFrom(provider)).rejects.toMatchObject({ kind: "overloaded" });
     expect(sent).toHaveLength(1);
     expect(sent[0]!.url).toBe(expected.url);
     expect(new URL(sent[0]!.url).origin).toBe(expected.placement.origin);
@@ -112,7 +155,7 @@ describe("every provider's requests, through the host's fetch", () => {
   it.each(["ollama", "lmstudio"] as const)("%s's requests carry no key header at all", async (route) => {
     const sent: Sent[] = [];
     const provider = providerFor(route, recordingFetch(sent));
-    await expect((async () => { for await (const _ of provider.stream(request)) { /* drain */ } })()).rejects.toThrow();
+    await expect(eventsFrom(provider)).rejects.toThrow();
     expect(sent.length).toBeGreaterThan(0);
     for (const each of sent) expect(Object.keys(each.headers).filter((name) => name === "authorization" || name === "x-api-key"), each.url).toEqual([]);
   });

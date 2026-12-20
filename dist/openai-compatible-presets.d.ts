@@ -18,6 +18,7 @@ declare const paidServiceNames: {
     readonly alibaba: "Alibaba Model Studio (Qwen)";
     readonly cerebras: "Cerebras";
     readonly fireworks: "Fireworks";
+    readonly huggingface: "Hugging Face Inference Providers";
 };
 export declare function paidCompatiblePreset(service: keyof typeof paidServiceNames, baseUrl: `https://${string}`): OpenAICompatiblePreset;
 export declare const openAICompatiblePresets: {

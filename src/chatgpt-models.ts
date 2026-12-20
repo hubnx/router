@@ -4,6 +4,7 @@
 // depends on the account. The token is added by the host's fetch, like every other key (keys.ts); this reads none.
 
 import { openAIBase } from "./addresses.ts";
+import { readModelList } from "./http.ts";
 
 export type PlanModel = { readonly model: string; readonly name: string };
 
@@ -11,14 +12,9 @@ type WireModel = { slug?: unknown; display_name?: unknown; visibility?: unknown 
 
 /** Null when the catalog can't be read; the plan's own models otherwise, the first its default. */
 export async function chatGPTPlanModels(options: { readonly fetch?: typeof fetch; readonly baseUrl?: string } = {}): Promise<readonly PlanModel[] | null> {
-  const send = options.fetch ?? fetch;
-  try {
-    const response = await send(`${options.baseUrl ?? openAIBase}/models`, { redirect: "error", signal: AbortSignal.timeout(8_000) });
-    if (!response.ok) return null;
-    const body = (await response.json()) as { models?: WireModel[] };
+  return readModelList(options.fetch ?? fetch, options.baseUrl ?? openAIBase, (json) => {
+    const body = json as { models?: WireModel[] };
     const listed = (body.models ?? []).flatMap((model) => (model.visibility === "list" && typeof model.slug === "string" ? [{ model: model.slug, name: typeof model.display_name === "string" ? model.display_name : model.slug }] : []));
     return listed.length > 0 ? listed : null;
-  } catch {
-    return null;
-  }
+  });
 }

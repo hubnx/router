@@ -3,18 +3,12 @@
 // meant for display (`visibility: "list"`), in the server's order. There's no fixed list: it
 // depends on the account. The token is added by the host's fetch, like every other key (keys.ts); this reads none.
 import { openAIBase } from "./addresses.js";
+import { readModelList } from "./http.js";
 /** Null when the catalog can't be read; the plan's own models otherwise, the first its default. */
 export async function chatGPTPlanModels(options = {}) {
-    const send = options.fetch ?? fetch;
-    try {
-        const response = await send(`${options.baseUrl ?? openAIBase}/models`, { redirect: "error", signal: AbortSignal.timeout(8_000) });
-        if (!response.ok)
-            return null;
-        const body = (await response.json());
+    return readModelList(options.fetch ?? fetch, options.baseUrl ?? openAIBase, (json) => {
+        const body = json;
         const listed = (body.models ?? []).flatMap((model) => (model.visibility === "list" && typeof model.slug === "string" ? [{ model: model.slug, name: typeof model.display_name === "string" ? model.display_name : model.slug }] : []));
         return listed.length > 0 ? listed : null;
-    }
-    catch {
-        return null;
-    }
+    });
 }

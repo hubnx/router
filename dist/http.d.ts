@@ -1,5 +1,7 @@
 import { type ServerSentEvent } from "./server-sent-events.ts";
 import { type ModelErrorKind } from "./types.ts";
+/** The host may add a key, so a model list must stay at the same address as completions. */
+export declare function readModelList<T>(send: typeof fetch, baseUrl: string, decode: (body: unknown) => T | null): Promise<T | null>;
 export type StreamingPost = {
     /** The provider's display name, put on every error. */
     readonly provider: string;

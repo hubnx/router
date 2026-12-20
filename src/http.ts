@@ -6,6 +6,16 @@ import { KeyUnavailable } from "./key-unavailable.ts";
 import { readServerSentEvents, type ServerSentEvent } from "./server-sent-events.ts";
 import { ModelError, type ModelErrorKind } from "./types.ts";
 
+/** The host may add a key, so a model list must stay at the same address as completions. */
+export async function readModelList<T>(send: typeof fetch, baseUrl: string, decode: (body: unknown) => T | null): Promise<T | null> {
+  try {
+    const response = await send(`${baseUrl}/models`, { method: "GET", redirect: "error", signal: AbortSignal.timeout(8_000) });
+    return response.ok ? decode(await response.json()) : null;
+  } catch {
+    return null;
+  }
+}
+
 export type StreamingPost = {
   /** The provider's display name, put on every error. */
   readonly provider: string;

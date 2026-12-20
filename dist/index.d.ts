@@ -14,5 +14,6 @@ export { lmStudioModels, usableLmStudioModels, withLmStudioContext, type LmStudi
 export { knownWithoutGraphicsChip, slowReplySeconds, slowReplySecondsUnplaced, strongerQuickHere, withLocalSpeed, type LocalSpeeds, type Place, type SpeedSample } from "./local-speed.ts";
 export { isFreeModelId, openRouterCatalog, openRouterFreeAllowance, openRouterFreeModels, trialOnlyHosts, trialOnlyTerms, type CatalogModel, type FreeAllowance, type FreeModel } from "./openrouter.ts";
 export { openRouterCallbackPath, openRouterConnectAddress, openRouterConnectMinutes, openRouterKeyTrade } from "./openrouter-connect.ts";
+export { huggingFaceCatalog, type HuggingFaceDecoder, type HuggingFaceRate } from "./hugging-face.ts";
 export { cannotSeePicturesWords, pictureRefusal, seesPictures, type PictureSight } from "./sees-pictures.ts";
 export { chatGPTPlanModels, type PlanModel } from "./chatgpt-models.ts";

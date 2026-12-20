@@ -27,6 +27,7 @@ const paidServiceNames = {
   alibaba: "Alibaba Model Studio (Qwen)",
   cerebras: "Cerebras",
   fireworks: "Fireworks",
+  huggingface: "Hugging Face Inference Providers",
 } as const;
 
 export function paidCompatiblePreset(service: keyof typeof paidServiceNames, baseUrl: `https://${string}`): OpenAICompatiblePreset {

@@ -4,6 +4,16 @@
 import { KeyUnavailable } from "./key-unavailable.js";
 import { readServerSentEvents } from "./server-sent-events.js";
 import { ModelError } from "./types.js";
+/** The host may add a key, so a model list must stay at the same address as completions. */
+export async function readModelList(send, baseUrl, decode) {
+    try {
+        const response = await send(`${baseUrl}/models`, { method: "GET", redirect: "error", signal: AbortSignal.timeout(8_000) });
+        return response.ok ? decode(await response.json()) : null;
+    }
+    catch {
+        return null;
+    }
+}
 /** Posts the request and returns the reply's body stream, or throws a ModelError the person can act on. */
 export async function postForStream(post) {
     let response;

@@ -49,12 +49,14 @@ describe("readServerSentEvents", () => {
     expect(await collect(streamOf("data:  two spaces\n\n"))).toEqual([{ event: null, data: " two spaces" }]);
   });
 
+  // CPU time, not the clock: at background priority under load, the clock counts waiting.
   it("reads a long line sent one character at a time in linear time", async () => {
     const payload = "x".repeat(200_000);
-    const started = performance.now();
+    const started = process.cpuUsage();
     const events = await collect(streamOfChunks(`data: ${payload}\n\n`.split("")));
     expect(events).toEqual([{ event: null, data: payload }]);
-    expect(performance.now() - started).toBeLessThan(2_000);
+    const cpu = process.cpuUsage(started);
+    expect((cpu.user + cpu.system) / 1000).toBeLessThan(2_000);
   });
 
   it("yields a last event the stream ended without a blank line after", async () => {

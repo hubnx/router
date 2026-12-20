@@ -2,6 +2,7 @@
 // without a key, for its tiers' estimates and "Any model". Each call's real cost comes from OpenRouter's own report
 // (cost.ts), never from here. Its free models and the day's free allowance (docs/decisions/model-package.md › Routing on
 // the device › Free models marked) are read here too, from OpenRouter's models and limits pages (read 2026-12-18).
+import { readModelList } from "./http.ts";
 import { openAICompatiblePresets } from "./openai-compatible-presets.ts";
 import type { TokenPrices } from "./prices.ts";
 
@@ -34,11 +35,8 @@ const perMillion = (value: unknown): number | null => {
 /** Null when OpenRouter can't be reached; models without a price or a name are left out. */
 /** `base`, here and below: OpenRouter's API address, or a stand-in's in a check. */
 export async function openRouterCatalog(options: { readonly fetch?: typeof fetch; readonly base?: string } = {}): Promise<readonly CatalogModel[] | null> {
-  const send = options.fetch ?? fetch;
-  try {
-    const response = await send(`${options.base ?? openRouterApi}/models`, { redirect: "error", signal: AbortSignal.timeout(8_000) });
-    if (!response.ok) return null;
-    const body = (await response.json()) as { data?: WireModel[] };
+  return readModelList(options.fetch ?? fetch, options.base ?? openRouterApi, (json) => {
+    const body = json as { data?: WireModel[] };
     return (body.data ?? []).flatMap((model) => {
       const input = perMillion(model.pricing?.prompt);
       const output = perMillion(model.pricing?.completion);
@@ -47,9 +45,7 @@ export async function openRouterCatalog(options: { readonly fetch?: typeof fetch
       const prices: TokenPrices = { input, output, cacheRead: perMillion(model.pricing?.input_cache_read) ?? input, cacheWrite: perMillion(model.pricing?.input_cache_write) ?? input };
       return [{ id: model.id, name: model.name, prices, tools: Array.isArray(model.supported_parameters) && model.supported_parameters.includes("tools"), images: Array.isArray(model.architecture?.input_modalities) ? model.architecture.input_modalities.includes("image") : null, free: isFreeModelId(model.id) && input === 0 && output === 0 }];
     });
-  } catch {
-    return null;
-  }
+  });
 }
 
 /**

@@ -8,6 +8,7 @@ const paidServiceNames = {
     alibaba: "Alibaba Model Studio (Qwen)",
     cerebras: "Cerebras",
     fireworks: "Fireworks",
+    huggingface: "Hugging Face Inference Providers",
 };
 export function paidCompatiblePreset(service, baseUrl) {
     return { displayName: paidServiceNames[service], baseUrl, needsKey: true, runsOnThisComputer: false, checkedLive: null };

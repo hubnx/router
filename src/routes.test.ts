@@ -10,6 +10,7 @@ describe("routes", () => {
     ["alibaba", "Alibaba Model Studio (Qwen)"],
     ["cerebras", "Cerebras"],
     ["fireworks", "Fireworks"],
+    ["huggingface", "Hugging Face Inference Providers"],
   ] as const)("keeps %s paid and remote, with no route or tier until verified", (service, displayName) => {
     const baseUrl = "https://stand-in.test/v1";
     expect(paidCompatiblePreset(service, baseUrl)).toStrictEqual({

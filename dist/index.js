@@ -17,5 +17,6 @@ export { lmStudioModels, usableLmStudioModels, withLmStudioContext } from "./lm-
 export { knownWithoutGraphicsChip, slowReplySeconds, slowReplySecondsUnplaced, strongerQuickHere, withLocalSpeed } from "./local-speed.js";
 export { isFreeModelId, openRouterCatalog, openRouterFreeAllowance, openRouterFreeModels, trialOnlyHosts, trialOnlyTerms } from "./openrouter.js";
 export { openRouterCallbackPath, openRouterConnectAddress, openRouterConnectMinutes, openRouterKeyTrade } from "./openrouter-connect.js";
+export { huggingFaceCatalog } from "./hugging-face.js";
 export { cannotSeePicturesWords, pictureRefusal, seesPictures } from "./sees-pictures.js";
 export { chatGPTPlanModels } from "./chatgpt-models.js";

@@ -1,6 +1,17 @@
 // Where each OpenAI-compatible service answers, and its quirks. One entry per service; the person picks
 // one and pastes a key (or nothing, for a local runner). A base URL is checked against the service's own
 // docs the first time it's used live; `checkedLive` records which have been.
+// Keep these names out of the route list until each maker's exact base can be set in openAICompatiblePresets.
+// Cerebras offers a one-time trial, which doesn't qualify as a free plan.
+const paidServiceNames = {
+    moonshot: "Moonshot (Kimi)",
+    alibaba: "Alibaba Model Studio (Qwen)",
+    cerebras: "Cerebras",
+    fireworks: "Fireworks",
+};
+export function paidCompatiblePreset(service, baseUrl) {
+    return { displayName: paidServiceNames[service], baseUrl, needsKey: true, runsOnThisComputer: false, checkedLive: null };
+}
 export const openAICompatiblePresets = {
     openrouter: {
         displayName: "OpenRouter",

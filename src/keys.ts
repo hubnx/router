@@ -21,6 +21,10 @@ export type KeyPlacement = {
 /** A route, or a service the person adds under "Other" and gives an address. */
 export type PlacedRoute = ModelRoute | "other";
 
+export function bearerPlacement(baseUrl: string): KeyPlacement {
+  return { origin: originOf(baseUrl), header: "authorization", format: "bearer" };
+}
+
 /**
  * Where the route's key goes, or null when the route needs none (Ollama, LM Studio).
  * `baseUrl` replaces the route's own address: a stand-in in a test, or the address of an "Other" service, which has no
@@ -31,10 +35,10 @@ export type PlacedRoute = ModelRoute | "other";
 export function keyPlacement(route: PlacedRoute, options: { readonly baseUrl?: string } = {}): KeyPlacement | null {
   if (route === "other") {
     if (!options.baseUrl) throw new Error("A service added under Other needs its address");
-    return { origin: originOf(options.baseUrl), header: "authorization", format: "bearer" };
+    return bearerPlacement(options.baseUrl);
   }
   if (credentialNeeded(route) === "none") return null;
   if (route === "anthropic") return { origin: originOf(options.baseUrl ?? anthropicBase), header: "x-api-key", format: "as_is" };
   const base = options.baseUrl ?? (route === "openai" || route === "chatgpt" ? openAIBase : openAICompatiblePresets[route].baseUrl);
-  return { origin: originOf(base), header: "authorization", format: "bearer" };
+  return bearerPlacement(base);
 }

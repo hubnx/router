@@ -13,6 +13,13 @@ export type OpenAICompatiblePreset = Pick<OpenAICompatibleSettings, "displayName
         readonly limitsPage: string;
     };
 };
+declare const paidServiceNames: {
+    readonly moonshot: "Moonshot (Kimi)";
+    readonly alibaba: "Alibaba Model Studio (Qwen)";
+    readonly cerebras: "Cerebras";
+    readonly fireworks: "Fireworks";
+};
+export declare function paidCompatiblePreset(service: keyof typeof paidServiceNames, baseUrl: `https://${string}`): OpenAICompatiblePreset;
 export declare const openAICompatiblePresets: {
     readonly openrouter: {
         readonly displayName: "OpenRouter";
@@ -100,3 +107,4 @@ export declare const openAICompatiblePresets: {
     };
 };
 export type OpenAICompatiblePresetName = keyof typeof openAICompatiblePresets;
+export {};

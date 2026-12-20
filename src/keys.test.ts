@@ -2,22 +2,25 @@
 // description hubnx Write's Rust side follows, so a route whose requests went elsewhere would send its key nowhere or
 // somewhere it shouldn't. The addresses and header values below are the ones the providers sent before keys left the
 // package (anthropic.test.ts, openai-responses.test.ts, openai-compatible.test.ts, the presets).
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fetchAddingKey } from "./host.ts";
-import { keyPlacement, type KeyPlacement } from "./keys.ts";
+import { bearerPlacement, keyPlacement, type KeyPlacement } from "./keys.ts";
 import { chatGPTPlanModels } from "./chatgpt-models.ts";
+import { openAICompatibleProvider } from "./openai-compatible.ts";
+import { paidCompatiblePreset } from "./openai-compatible-presets.ts";
 import { credentialNeeded, modelRoutes, providerFor, type ModelRoute } from "./routes.ts";
 import type { ModelRequest } from "./types.ts";
 
-const secretKey = "sk-test-placement-never-shown";
+const secretKey = crypto.randomUUID();
 
 const request: ModelRequest = { model: "test-model", system: "", messages: [{ role: "user", content: [{ type: "text", text: "Hi" }] }], tools: [], maxOutputTokens: 100 };
 
 /** Every request that reaches the network, with the headers as the network would see them. */
 type Sent = { readonly url: string; readonly headers: Record<string, string>; readonly redirect: string | undefined };
-function recordingFetch(sent: Sent[]): typeof fetch {
+function recordingFetch(sent: Sent[], stream?: string): typeof fetch {
   return (async (input: string | URL | Request, init?: RequestInit) => {
     sent.push({ url: String(input), headers: Object.fromEntries(new Headers(init?.headers)), redirect: init?.redirect });
+    if (stream !== undefined) return new Response(stream, { headers: { "content-type": "text/event-stream" } });
     return new Response("{}", { status: 500 });
   }) as typeof fetch;
 }
@@ -64,6 +67,33 @@ describe("keyPlacement", () => {
 });
 
 describe("every provider's requests, through the host's fetch", () => {
+  it.each(["moonshot", "alibaba", "cerebras", "fireworks"] as const)("%s keeps its base path and gets a bearer only at its own origin", async (service) => {
+    const origin = `https://${service}.test:8443` as const;
+    const preset = paidCompatiblePreset(service, `${origin}/stand-in/v1`);
+    const placement = bearerPlacement(preset.baseUrl);
+    expect(placement).toEqual({ origin, header: "authorization", format: "bearer" });
+
+    const sent: Sent[] = [];
+    const getKey = vi.fn(async () => secretKey);
+    const chunk = { choices: [{ delta: { content: "ok" }, finish_reason: "stop" }], usage: { prompt_tokens: 2, completion_tokens: 1 } };
+    const stream = `data: ${JSON.stringify(chunk)}\n\ndata: [DONE]\n\n`;
+    const send = fetchAddingKey(placement, getKey, recordingFetch(sent, stream));
+    await expect(send("https://elsewhere.test/stand-in/v1/chat/completions")).rejects.toThrow("Refusing to send the key");
+    expect(getKey).not.toHaveBeenCalled();
+    expect(sent).toEqual([]);
+
+    const provider = openAICompatibleProvider({ ...preset, fetch: send });
+    const events = [];
+    for await (const event of provider.stream(request)) events.push(event);
+    expect(events).toMatchObject([{ type: "text", delta: "ok" }, { type: "done", stopReason: "finished" }]);
+    expect(getKey).toHaveBeenCalledOnce();
+    expect(sent).toEqual([{
+      url: `${origin}/stand-in/v1/chat/completions`,
+      headers: { "content-type": "application/json", authorization: `Bearer ${secretKey}` },
+      redirect: "error",
+    }]);
+  });
+
   it.each(Object.keys(today))("%s sends today's request to today's address with today's header and value", async (route) => {
     const sent: Sent[] = [];
     const expected = today[route]!;
@@ -90,7 +120,7 @@ describe("every provider's requests, through the host's fetch", () => {
   it("reads a ChatGPT plan's models from OpenAI's own address, with the sign-in's token added by the host", async () => {
     const sent: Sent[] = [];
     const placement = keyPlacement("chatgpt")!;
-    await chatGPTPlanModels({ fetch: fetchAddingKey(placement, async () => "at-1", recordingFetch(sent)) });
-    expect(sent).toEqual([{ url: "https://api.openai.com/v1/models", headers: { authorization: "Bearer at-1" }, redirect: "error" }]);
+    await chatGPTPlanModels({ fetch: fetchAddingKey(placement, async () => secretKey, recordingFetch(sent)) });
+    expect(sent).toEqual([{ url: "https://api.openai.com/v1/models", headers: { authorization: `Bearer ${secretKey}` }, redirect: "error" }]);
   });
 });

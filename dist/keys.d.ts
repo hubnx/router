@@ -10,6 +10,7 @@ export type KeyPlacement = {
 };
 /** A route, or a service the person adds under "Other" and gives an address. */
 export type PlacedRoute = ModelRoute | "other";
+export declare function bearerPlacement(baseUrl: string): KeyPlacement;
 /**
  * Where the route's key goes, or null when the route needs none (Ollama, LM Studio).
  * `baseUrl` replaces the route's own address: a stand-in in a test, or the address of an "Other" service, which has no

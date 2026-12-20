@@ -1,7 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { credentialNeeded, freePlan, modelRoutes, providerFor, routePayer, searchesTheWeb, staysOnThisComputer } from "./routes.ts";
+import { keyedChoices } from "./choices.ts";
+import { callCost } from "./cost.ts";
+import { paidCompatiblePreset } from "./openai-compatible-presets.ts";
+import { credentialNeeded, freePlan, isModelRoute, modelRoutes, providerFor, routePayer, searchesTheWeb, staysOnThisComputer } from "./routes.ts";
 
 describe("routes", () => {
+  it.each([
+    ["moonshot", "Moonshot (Kimi)"],
+    ["alibaba", "Alibaba Model Studio (Qwen)"],
+    ["cerebras", "Cerebras"],
+    ["fireworks", "Fireworks"],
+  ] as const)("keeps %s paid and remote, with no route or tier until verified", (service, displayName) => {
+    const baseUrl = "https://stand-in.test/v1";
+    expect(paidCompatiblePreset(service, baseUrl)).toStrictEqual({
+      displayName, baseUrl, needsKey: true, runsOnThisComputer: false, checkedLive: null,
+    });
+    expect(isModelRoute(service)).toBe(false);
+    expect(keyedChoices.map((choice) => choice.route)).not.toContain(service);
+  });
+
+  it.each(modelRoutes.filter((route) => credentialNeeded(route) === "api_key"))("%s counts a model without a price as a per-call charge of unknown size", (route) => {
+    const usage = { inputTokens: 10, outputTokens: 1, cachedInputTokens: 0, cacheWriteInputTokens: null, reportedCostUsd: null };
+    expect(routePayer(route)).toBe("per_call");
+    expect(callCost(route, "unlisted-model", usage, new Date("2026-12-20"))).toEqual({ kind: "unpriced" });
+  });
+
   it("says what each route needs and who pays", () => {
     expect([credentialNeeded("chatgpt"), routePayer("chatgpt")]).toEqual(["chatgpt_sign_in", "plan"]);
     expect([credentialNeeded("openai"), routePayer("openai")]).toEqual(["api_key", "per_call"]);

@@ -25,4 +25,11 @@ describe("the workflows", () => {
     expect(unreadableOneLiners(`        run: node -e 'x ? 0 : 1'`)).toHaveLength(1);
     expect(unreadableOneLiners(`      - uses: actions/checkout@abc # v7.0.1`)).toEqual([]);
   });
+
+  it("publish a packed file by its path, never a name npm reads as GitHub's owner/repo (v0.1.2's run, 12-21)", () => {
+    const publish = workflows.find((each) => each.name === "publish.yml")!.text;
+    const targets = [...publish.matchAll(/npm publish (\S+)/g)].map((match) => match[1]!);
+    expect(targets).toHaveLength(1);
+    for (const target of targets) expect(target).toMatch(/^(\.{1,2}\/|\/)/);
+  });
 });

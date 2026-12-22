@@ -1,6 +1,6 @@
 {
   "name": "@hubnx/router",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "hubnx Router: the model layer of hubnx Agent as a package. Providers, prices, cost, tiers and the local speed test, running inside your app with no server in between.",
   "license": "MIT",
   "repository": {
